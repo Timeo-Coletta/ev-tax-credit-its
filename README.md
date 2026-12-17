@@ -3,7 +3,7 @@
 Welcome! This repository is my attempt to answer: What effect did the removal of the federal EV tax credit (September 30, 2025) have on EV sales? I model the policy removal's effect using an interrupted time series with ZIP-level vehicle registration data (as a proxy for sales) from Texas, New York, Colorado, New Mexico, and Minnesota. The analysis runs from January 2024 to June 2026. Write-up: [`Final-Write-up.pdf`](Final-Write-up.pdf)
 
 **Dashboard:**
-[EV Tax Credit Repeal Dashboard](https://01a276b2-21e8-4517-8fca-e26ae020a8fe.share.connect.posit.cloud/)
+[EV Tax Credit Repeal Dashboard](https://timeo-coletta-federal-ev-tax-credit-dashboard.share.connect.posit.cloud/)
 
 ## Key findings
 - EV registrations dropped 54% below their expected level under a "no removal" counterfactual in November 2025, and were still about 20% below it in June 2026
