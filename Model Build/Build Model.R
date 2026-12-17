@@ -1,7 +1,7 @@
 # ==============================================================================
 # Title:    Build Model
 # Author:   Timeo Coletta
-# Created:  2026-11-28 Last updated: 2026-12-16
+# Created:  2026-11-28 Last updated: 2026-12-17
 #
 # Purpose:  This script estimates the effect of the federal EV tax credit ending (Sept 30, 2025)
 #           on EV registrations using an interrupted time series. It compares registrations after
@@ -29,7 +29,9 @@
 #           - robustness.csv                (immediate drop and recovery across robustness checks)
 #           - robustness_groups.csv         (group differences across income / vote share measures)
 #           - summary_states.csv            (avg monthly registrations by state and period, ZCTAs)
-#           - summary_controls.csv          (median / average / max of income, vote share, ports)
+#           - summary_controls.csv          (mean / SD / min / median / max of income, vote share, ports)
+#           - summary_panel.csv             (N, mean, SD, min, median, max of state x month registrations)
+#           - models.rds                    (named list of fitted models, for modelsummary tables)
 #
 # Notes:    - Main model: OLS on log registrations summed to state x month, with a time trend,
 #             pull-forward (July - Sept 2025), transition (Oct 2025), post (Nov 2025 - June 2026),
@@ -42,7 +44,7 @@
 #             income measured as the share of households earning $200k+, and vote share
 #             terciles built from the land area-weighted (instead of population-weighted) share
 #
-# Requires: tidyverse, fixest
+# Requires: tidyverse, fixest, scales
 # ==============================================================================
 
 # load packages
@@ -525,6 +527,13 @@ summary(its_quarter)
 # check percent changes
 (exp(coef(its_quarter)) - 1) * 100
 
+models <- list("Main" = its, "Quarter FE" = its_quarter, "Curved trend" = its_curve,
+               "NY EVs" = ny_ev, "NY non-EVs (placebo)" = ny_gas,
+               "Income" = its_inc, "Vote share" = its_vote, "Chargers" = its_port,
+               "$200k+ share" = its_hi, "Vote share (area)" = its_vote_area)
+
+saveRDS(models, "Output/Tables/models.rds")
+
 # combined robustness table showing the immediate drop (post) and monthly recovery (post_time) as % changes
 robust_row <- function(model, label) {
   coeftable(model) |>
@@ -599,7 +608,16 @@ controls_summary <- zcta_panel |>
   distinct(state, zcta, .keep_all = TRUE) |>
   pivot_longer(c(med_hh_inc, dem_share_pop, ports_per_1k), names_to = "Variable") |>
   group_by(Variable) |>
-  summarise(Median = median(value, na.rm = TRUE), Average = mean(value, na.rm = TRUE),
-            Maximum = max(value, na.rm = TRUE))
+  summarise(Mean = mean(value, na.rm = TRUE), SD = sd(value, na.rm = TRUE),
+            Min = min(value, na.rm = TRUE), Median = median(value, na.rm = TRUE),
+            Max = max(value, na.rm = TRUE))
 
 write_csv(controls_summary, "Output/Tables/summary_controls.csv")
+
+# summary stats for the outcome, monthly registrations per state
+panel_summary <- state_month |>
+  summarise(Variable = "Monthly EV registrations (state x month)",
+            N = n(), Mean = mean(regs), SD = sd(regs), Min = min(regs),
+            Median = median(regs), Max = max(regs))
+
+write_csv(panel_summary, "Output/Tables/summary_panel.csv")
