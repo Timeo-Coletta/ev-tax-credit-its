@@ -1,7 +1,7 @@
 # ==============================================================================
 # Title:    Build State Panel
 # Author:   Timeo Coletta
-# Created:  2026-11-14 Last updated: 2026-12-12
+# Created:  2026-11-14 Last updated: 2026-12-16
 #
 # Purpose:  This script builds the panel used for econometric analysis. It stacks the ZIP-level
 #           EV registration totals for the 5 analysis states, maps ZIP codes to ZCTAs so they line

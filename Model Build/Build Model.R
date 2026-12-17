@@ -1,7 +1,7 @@
 # ==============================================================================
 # Title:    Build Model
 # Author:   Timeo Coletta
-# Created:  2026-11-28 Last updated: 2026-12-13
+# Created:  2026-11-28 Last updated: 2026-12-16
 #
 # Purpose:  This script estimates the effect of the federal EV tax credit ending (Sept 30, 2025)
 #           on EV registrations using an interrupted time series. It compares registrations after
