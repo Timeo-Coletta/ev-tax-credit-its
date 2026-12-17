@@ -24,8 +24,8 @@
 #           - main_its.csv                  (full main model results with % changes and 95% CIs)
 #           - counterfactual.csv            (5-state monthly totals: actual, fitted, expected; dashboard)
 #           - inc_its.csv, vote_its.csv, port_its.csv (full group model results, same format)
-#           - slide_its.csv, slide_its_footnote.txt, slide_its_r2.txt  (main results for slides)
-#           - slide_groups.csv              (group comparison results)
+#           - main_results.csv, main_r2.txt (main results in % terms and the adjusted R^2)
+#           - group_results.csv             (group comparison results)
 #           - robustness.csv                (immediate drop and recovery across robustness checks)
 #           - robustness_groups.csv         (group differences across income / vote share measures)
 #           - summary_states.csv            (avg monthly registrations by state and period, ZCTAs)
@@ -131,21 +131,19 @@ its_table <- coeftable(its) |>
          pct_high   = (exp(Estimate + 1.96 * `Std. Error`) - 1) * 100)
 write_csv(its_table, "Output/Tables/main_its.csv")
 
-# report results only in percentage terms, with a footnote and the adjusted R^2 below
-slide_table <- its_table |>
+# report results only in percentage terms, with the adjusted R^2 saved separately
+main_results <- its_table |>
   filter(term %in% c("pullforward", "post", "post_time")) |>
   mutate(Effect = case_when(term == "pullforward" ~ "Pre-deadline rush (Jul-Sep 2025)",
                             term == "post"        ~ "Immediate drop (Nov 2025)",
                             term == "post_time"   ~ "Monthly recovery after drop"),
-         `Change vs trend` = sprintf("%+.0f%%", pct_change))
+         `Change vs trend` = sprintf("%+.0f%%", pct_change)) |>
+  select(Effect, `Change vs trend`)
 
-slide_footnote <- "Relative to pre-policy trend; controls for state and seasonality."
-slide_r2 <- sprintf("Adjusted R²: %.2f", r2(its, "ar2"))
+main_r2 <- sprintf("Adjusted R²: %.2f", r2(its, "ar2"))
 
-slide_table <- slide_table |> select(Effect, `Change vs trend`)
-write_csv(slide_table, "Output/Tables/slide_its.csv")
-writeLines(slide_footnote, "Output/Tables/slide_its_footnote.txt")
-writeLines(slide_r2, "Output/Tables/slide_its_r2.txt")
+write_csv(main_results, "Output/Tables/main_results.csv")
+writeLines(main_r2, "Output/Tables/main_r2.txt")
 
 # store fitted values with the policy impact
 state_month <- state_month |>
@@ -341,7 +339,7 @@ port_table <- coeftable(its_port) |>
          pct_high   = (exp(Estimate + 1.96 * `Std. Error`) - 1) * 100)
 write_csv(port_table, "Output/Tables/port_its.csv")
 
-# slide table for group comparisons: one row per group, showing how much bigger (-) or smaller (+)
+# results table for group comparisons: one row per group, showing how much bigger (-) or smaller (+)
 # its drop was than the baseline group's, as a % difference (exp(coef) - 1), with a significance marker
 group_terms <- function(model, grouping) {
   coeftable(model) |>
@@ -367,7 +365,7 @@ group_table <- bind_rows(group_terms(its_inc, "Income"),
          `Difference in drop` = paste0(sprintf("%+.0f%%", (exp(Estimate) - 1) * 100), stars)) |>
   select(Grouping, Group, `Difference in drop`)
 
-write_csv(group_table, "Output/Tables/slide_groups.csv")
+write_csv(group_table, "Output/Tables/group_results.csv")
 
 # E: Robustness checks
 
