@@ -1,0 +1,6 @@
+Check,Immediate drop,Monthly recovery
+Main model,-54%***,+8%***
+Quarter instead of month effects,-54%***,+8%***
+Curved trend (time squared),-57%***,+7%*
+NY only: EVs,-57%***,+11%***
+NY only: gas and other cars (placebo),-7%*,+3%***
